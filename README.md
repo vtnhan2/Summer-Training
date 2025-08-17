@@ -123,6 +123,108 @@ make info
 ### 5.1. Makefile Build System
 **Owner: Diep Tran Van | Branch: `develop`**
 
+#### Overview
+Comprehensive build system for the circular buffer project with intelligent target detection, consistent naming conventions, and automated compilation workflows.
+
+#### Compiler Configuration
+- **Compiler**: GCC (`gcc`)
+- **Standard**: C11 (`-std=c11`)
+- **Optimization**: Level 2 (`-O2`) for release builds
+- **Warnings**: All warnings enabled (`-Wall -Wextra -Werror`)
+- **Debug Info**: Included (`-g`) for debugging support
+- **Test Builds**: Additional debug flags (`-DDEBUG`) for testing
+
+#### File Organization
+```makefile
+# Source files with consistent cb_* naming
+MAIN_SRC    := cb_main.c      # Main program entry point
+TEST_SRC    := cb_test.c      # Unit test suite
+EXAMPLE_SRC := cb_example.c   # Usage examples
+LIB_SRC     := cbuffer.c      # Core library implementation
+
+# Output executables (consistent naming)
+MAIN_EXEC    := cb_main       # Main program executable
+TEST_EXEC    := cb_test       # Test runner executable  
+EXAMPLE_EXEC := cb_example    # Example program executable
+LIB_FILE     := libcbuffer.a  # Static library archive
+```
+
+#### Available Targets
+
+##### `make info` (Default)
+- **Purpose**: Display help information and available targets
+- **Output**: Formatted help menu with target descriptions
+- **Usage**: `make` or `make info`
+
+##### `make lib`
+- **Purpose**: Build static library from core source
+- **Process**: 
+  1. Compile `cbuffer.c` → `cbuffer.o`
+  2. Archive object file → `libcbuffer.a`
+- **Output**: `libcbuffer.a` static library
+- **Dependencies**: `cbuffer.c`, `cbuffer.h`
+
+##### `make run`
+- **Purpose**: Compile and execute main program
+- **Intelligence**: Automatically detects if `cb_main.c` contains `main()` function
+- **Process**:
+  1. Check file existence and `main()` function presence
+  2. Compile: `cb_main.c` + `cbuffer.c` → `cb_main`
+  3. Execute: `./cb_main`
+- **Fallback**: Skip with helpful message if file missing or no `main()`
+
+##### `make test`
+- **Purpose**: Compile and execute unit tests
+- **Special Flags**: Uses `DEBUG_CFLAGS` with `-DDEBUG` for testing
+- **Intelligence**: Detects `main()` function in `cb_test.c`
+- **Process**:
+  1. Compile with debug flags: `cb_test.c` + `cbuffer.c` → `cb_test`
+  2. Execute test suite: `./cb_test`
+
+##### `make example`
+- **Purpose**: Compile and execute example programs
+- **Intelligence**: Auto-detects `main()` in `cb_example.c`
+- **Process**:
+  1. Compile: `cb_example.c` + `cbuffer.c` → `cb_example`
+  2. Execute: `./cb_example`
+
+##### `make clean`
+- **Purpose**: Remove all build artifacts
+- **Cleanup**: `*.o`, `*.a`, executables (`cb_main`, `cb_test`, `cb_example`)
+- **Output**: Confirmation message
+
+#### Smart Features
+
+##### Intelligent Target Detection
+- **Function Detection**: Uses `grep` to check for `int main` in source files
+- **Graceful Fallback**: Provides helpful error messages when files are missing
+- **No Crashes**: Never fails due to missing source files
+
+##### Consistent Naming Convention
+- **Prefix**: All executables use `cb_` prefix
+- **Predictable**: Source files match executable names
+- **Professional**: Maintains consistent project structure
+
+##### Build Optimization
+- **Incremental**: Only rebuilds when source changes
+- **Dependency Tracking**: Proper header file dependencies
+- **Parallel Safe**: Can be extended for parallel builds
+
+##### User-Friendly Output
+- **Progress Messages**: Clear `[BUILD]`, `[EXECUTE]`, `[CLEAN]` indicators
+- **Error Guidance**: Helpful instructions when targets can't run
+- **Professional Formatting**: Clean, readable output format
+
+#### Development Workflow
+1. **Start**: `make info` to see available options
+2. **Library**: `make lib` to build core functionality
+3. **Test**: `make test` to run unit tests (when available)
+4. **Example**: `make example` to run demonstrations
+5. **Main**: `make run` to execute main program
+6. **Clean**: `make clean` before commits or when switching branches
+
+This build system provides a professional, intelligent, and user-friendly development environment for the circular buffer project.
+
 ### 5.2. Buffer Initialization & Management
 **Owner: Bao Khanh Thai | Branch: `cb-init-clear`**
 
