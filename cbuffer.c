@@ -64,36 +64,114 @@ void cb_clear(cbuffer_t *cb)
 
 /* ===== WRITE OPERATIONS (Owner: Tran Van Diep) ==================== */
 /**
- * @brief  Get available space in circular buffer
- * @param  cb: Pointer to circular buffer structure
- * @retval Number of bytes available for writing
- * @note   Maximum writable bytes = size - 1
+ * @brief   Get number of free bytes currently available for writing.
+ *
+ * Computes the effective free space using the convention:
+ *   - Effective capacity = size - 1 (one slot is always reserved)
+ *   - FULL when (writer + 1) % size == reader
+ *
+ * @param   cb    Pointer to circular buffer instance.
+ *
+ * @return  Number of bytes available to write (0 if invalid or full).
+ *
+ * @note    This function is read-only on @p cb and can be called by the writer side.
+ * @note    Single-writer / single-reader design; no locks are used.
+ * @pre     cb_init() must have been called and @p cb->active == 1.
  */
 uint32_t cb_space_count(cbuffer_t *cb)
 {
-    // TODO: Calculate available space
-    // - Handle wrap-around cases
-    // - Return (size - used_space - 1)
-    return 0; // Placeholder
+    /* Validate input parameters */
+    if (!cb || !cb->active || !cb->data || cb->size < 2U)
+    {
+        return 0U;
+    }
+
+    /* Calculate currently used bytes in buffer */
+    uint32_t used;
+    if (cb->writer >= cb->reader)
+    {
+        /* Normal case: writer ahead of reader */
+        used = cb->writer - cb->reader;
+    }
+    else
+    {
+        /* Wrap-around case: writer has wrapped past reader */
+        used = (cb->size - cb->reader) + cb->writer;
+    }
+
+    /* Effective capacity (one slot is reserved to distinguish full/empty). */
+    const uint32_t cap = cb->size - 1U;
+
+    /* Return available space: capacity - used (never negative) */
+    return (used >= cap) ? 0U : (cap - used);
 }
 
 /**
- * @brief  Write data to circular buffer
- * @param  cb: Pointer to circular buffer structure
- * @param  buf: Pointer to data to be written
- * @param  nbytes: Number of bytes to write
- * @retval Number of bytes actually written
- * @note   Function handles buffer overflow gracefully
+ * @brief   Write bytes from user buffer into the circular buffer (FIFO).
+ *
+ * Copies up to @p nbyte bytes from @p buf into the ring buffer, advancing the
+ * writer index accordingly. If there is not enough space, only the available
+ * portion is written; the remaining (rejected) bytes are counted into
+ * @p cb->overflow. When the buffer is FULL, no byte is written and
+ * @p cb->overflow is increased by @p nbyte.
+ *
+ * @param   cb      Pointer to circular buffer instance.
+ * @param   buf     Source buffer pointer (must be non-NULL if @p nbyte > 0).
+ * @param   nbyte   Maximum number of bytes to write.
+ *
+ * @return  Number of bytes actually written (0 if full or invalid args).
+ *
+ * @note    FULL condition: (writer + 1) % size == reader (effective capacity = size - 1).
+ * @note    Supports wrap-around by splitting the copy into at most two segments.
+ * @warning This API assumes single-writer / single-reader usage. Do not use
+ *          multiple concurrent writers without external synchronization.
+ * @pre     cb_init() must have been called successfully (cb->active == 1).
+ * @post    writer index is advanced by the number of bytes returned. If @p nbyte
+ *          exceeds available space, (nbyte - written) is added to @p cb->overflow.
  */
-uint32_t cb_write(cbuffer_t *cb, void *buf, uint32_t nbytes)
+uint32_t cb_write(cbuffer_t *cb, void *buf, uint32_t nbyte)
 {
-    // TODO: Implement write operation
-    // - Check available space
-    // - Handle wrap-around writing
-    // - Update writer pointer
-    // - Update overflow counter if needed
-    // - Use memcpy for data copying
-    return 0; // Placeholder
+    /* Validate input parameters */
+    if (!cb || !cb->active || !cb->data || cb->size < 2U || !buf || nbyte == 0U)
+    {
+        return 0U;
+    }
+
+    /* Treat user buffer as read-only internally (no API-level const) */
+    const uint8_t *src = (const uint8_t *)buf;
+
+    /* Determine how many bytes we can actually write */
+    const uint32_t available_space = cb_space_count(cb);
+    const uint32_t bytes_to_write = (nbyte < available_space) ? nbyte : available_space;
+
+    /* Split write into 2 segments to handle wrap-around for better performance */
+
+    /* Segment 1: from current writer position to end of buffer */
+    const uint32_t bytes_to_end = cb->size - cb->writer;                                             /* Bytes remaining to buffer end */
+    const uint32_t segment1_bytes = (bytes_to_write < bytes_to_end) ? bytes_to_write : bytes_to_end; /* Write size for segment 1 */
+    for (uint32_t i = 0U; i < segment1_bytes; ++i)
+    {
+        cb->data[cb->writer + i] = src[i]; /* Sequential memory access - fast */
+    }
+
+    /* Segment 2: wrap to beginning of buffer if needed */
+    const uint32_t segment2_bytes = bytes_to_write - segment1_bytes; /* Remaining bytes for segment 2 */
+    for (uint32_t i = 0U; i < segment2_bytes; ++i)
+    {
+        cb->data[i] = src[segment1_bytes + i]; /* Sequential memory access - fast */
+    }
+
+    /* Update writer position (advance by total bytes written) */
+    cb->writer = (cb->writer + bytes_to_write) % cb->size;
+
+    /* Track overflow: count rejected bytes when buffer insufficient */
+    if (nbyte > bytes_to_write)
+    {
+        cb->overflow += (nbyte - bytes_to_write);
+    }
+
+    /* Return actual bytes written */
+    return bytes_to_write;
 }
 
 /* ===== READ OPERATIONS (Owner: Pham Thi Anh Ngan) ================= */
