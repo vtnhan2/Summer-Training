@@ -1,1 +1,139 @@
-# 08-2025-itr-fetel-group-1
+# Circular Buffer Implementation
+*FETEL Group 1 - HCMUS Embedded Systems Course*
+
+![Circular Buffer Diagram](assets/circular-buffer.jpg)
+
+## Table of Contents
+1. [Project Overview](#1-project-overview)
+2. [Team Assignments](#2-team-assignments)
+3. [How to Run](#3-how-to-run)
+4. [File Structure](#4-file-structure)
+5. [Documentation](#5-documentation)
+
+---
+
+## 1. Project Overview
+
+This project implements a **Circular Buffer** (also known as Ring Buffer) data structure in C, specifically designed for embedded systems applications. A circular buffer is a fixed-size data structure that uses a single buffer as if it were connected end-to-end, creating a circular arrangement where data wraps around when reaching the buffer's end.
+
+### What is a Circular Buffer?
+
+A circular buffer operates on the principle of **FIFO (First In, First Out)** with two main pointers:
+- **Write Pointer (Writer)**: Points to the next location where data will be written
+- **Read Pointer (Reader)**: Points to the next location where data will be read
+
+When either pointer reaches the end of the buffer, it automatically wraps around to the beginning, creating the "circular" behavior.
+
+### Key Features
+
+- **Fixed-size buffer**: Pre-allocated memory with no dynamic allocation during runtime
+- **IRQ-safe operations**: Designed for embedded systems with interrupt-safe single reader/single writer
+- **O(1) complexity**: Constant time for read/write operations regardless of buffer size
+- **Memory efficient**: Utilizes a single contiguous memory block
+- **Overflow protection**: Graceful handling when buffer becomes full
+- **Underflow protection**: Safe reading from empty buffer
+- **Space monitoring**: Real-time tracking of available space and data count
+
+### Why Use Circular Buffers?
+
+1. **Embedded Systems**: Perfect for microcontrollers with limited memory
+2. **Real-time Applications**: Predictable performance with O(1) operations
+3. **Producer-Consumer Scenarios**: Ideal for data streaming between different processes
+4. **Hardware Interfaces**: Common in UART, SPI, I2C buffer implementations
+5. **Audio/Video Processing**: Buffering continuous data streams
+
+### Buffer Capacity
+
+The effective capacity of the circular buffer is `size - 1` bytes. One slot is reserved to distinguish between a completely full buffer and a completely empty buffer (both would have `reader == writer` otherwise).
+
+### Thread Safety
+
+This implementation is designed for **single reader, single writer** scenarios and is safe to use in interrupt service routines (ISR) without disabling interrupts, making it suitable for embedded systems where performance is critical.
+
+---
+
+## 2. Team Assignments
+
+| Member | Responsibilities | GitHub Branch | Files |
+|--------|------------------|---------------|-------|
+| **Diep Tran Van** | • Makefile configuration and build system<br>• Write operations (`cb_write`)<br>• Space counting (`cb_space_count`)<br>• Documentation for write functions and Makefile | `develop`, `cb-write-operations` | `Makefile`, `cbuffer.c` (write functions) |
+| **Thanh Nhan Vo** | • Unit testing (`cb_test.c`)<br>• Example programs (`cb_example.c`)<br>• Main program (`cb_main.c`)<br>• Documentation for testing and examples | `cb-testing-examples` | `cb_test.c`, `cb_example.c`, `cb_main.c` |
+| **Bao Khanh Thai** | • Buffer initialization (`cb_init`)<br>• Buffer management (`cb_clear`)<br>• Core infrastructure setup<br>• Documentation for init/clear functions | `cb-init-clear` | `cbuffer.c` (init/clear functions) |
+| **Thi Anh Ngan Pham** | • Read operations (`cb_read`)<br>• Data counting (`cb_data_count`)<br>• Buffer monitoring functions<br>• Documentation for read functions | `cb-read-operations` | `cbuffer.c` (read functions) |
+
+### Development Workflow
+1. Each member creates their assigned feature branch from `main`
+2. Implement assigned functions with proper documentation
+3. Test implementations thoroughly
+4. Create pull request for code review
+5. Merge to `main` after team approval
+
+---
+
+## 3. How to Run
+
+### Prerequisites
+```bash
+gcc --version    # GCC compiler required
+make --version   # GNU Make required
+```
+
+### Build and Run Commands
+
+```bash
+# Build static library
+make lib
+
+# Run main program (requires cb_main.c with main function)
+make run
+
+# Run unit tests (requires cb_test.c with main function)  
+make test
+
+# Run example program (requires cb_example.c with main function)
+make example
+
+# Clean build artifacts
+make clean
+
+# Show available targets
+make info
+```
+
+---
+
+## 4. File Structure
+```
+├── assets/            # Image files and visual resources
+│   └── circular-buffer.jpg
+├── cbuffer.h          # Header file with API declarations
+├── cbuffer.c          # Implementation file with function skeletons
+├── cb_main.c          # Main program (optional)
+├── cb_test.c          # Unit tests
+├── cb_example.c       # Usage examples
+├── Makefile           # Build configuration
+├── .gitignore         # Git ignore rules
+└── README.md          # This file
+```
+
+---
+
+## 5. Documentation
+
+### 5.1. Makefile Build System
+**Owner: Diep Tran Van | Branch: `develop`**
+
+### 5.2. Buffer Initialization & Management
+**Owner: Bao Khanh Thai | Branch: `cb-init-clear`**
+
+### 5.3. Write Operations & Space Management
+**Owner: Diep Tran Van | Branch: `cb-write-operations`**
+
+### 5.4. Read Operations & Data Counting
+**Owner: Thi Anh Ngan Pham | Branch: `cb-read-operations`**
+
+### 5.5. Unit Testing
+**Owner: Thanh Nhan Vo | Branch: `cb-testing-examples`**
+
+### 5.6. Example Programs
+**Owner: Thanh Nhan Vo | Branch: `cb-testing-examples`**
