@@ -129,6 +129,117 @@ make info
 ### 5.3. Write Operations & Space Management
 **Owner: Diep Tran Van | Branch: `cb-write-operations`**
 
+#### Overview
+Functions responsible for writing data to the circular buffer and monitoring available space. These functions implement efficient write operations with wrap-around handling and overflow protection.
+
+#### Functions Implemented
+
+##### `cb_space_count(cbuffer_t *cb)`
+- **Purpose**: Calculate available free space for writing
+- **Algorithm**: 
+  - Computes used space: `writer >= reader ? writer - reader : (size - reader) + writer`
+  - Effective capacity: `size - 1` (one slot reserved to distinguish full/empty)
+  - Available space: `capacity - used`
+- **Returns**: Number of bytes available for writing (0 if full or invalid)
+- **Validation**: Checks for NULL pointers, active flag, and minimum buffer size
+
+##### `cb_write(cbuffer_t *cb, void *buf, uint32_t nbyte)`
+- **Purpose**: Write data to circular buffer with wrap-around support
+- **Algorithm**: Two-segment write approach for optimal performance
+- **Parameters**:
+  - `cb`: Circular buffer instance
+  - `buf`: Source data buffer
+  - `nbyte`: Number of bytes to write
+- **Returns**: Number of bytes actually written
+- **Overflow Handling**: Tracks rejected bytes in `cb->overflow` counter
+
+#### Two-Segment Write Strategy
+
+**Why Two Segments Instead of Modular Division?**
+
+The implementation uses a two-segment approach rather than modular division (`%`) for each byte write:
+
+```c
+// Segment 1: Write from current position to buffer end
+for (uint32_t i = 0U; i < segment1_bytes; ++i) {
+    cb->data[cb->writer + i] = src[i]; // Sequential access
+}
+
+// Segment 2: Wrap to beginning if needed  
+for (uint32_t i = 0U; i < segment2_bytes; ++i) {
+    cb->data[i] = src[segment1_bytes + i]; // Sequential access
+}
+```
+
+**Performance Benefits:**
+
+1. **CPU Architecture & Hardware Limitations**: 
+   - **Division Unit Absence**: Most embedded processors (ARM Cortex-M0/M0+, 8-bit MCUs) lack dedicated hardware division units
+   - **Software Division**: Modular operation `%` is implemented through software algorithms (repeated subtraction or bit-shifting)
+   - **Cycle Cost**: Each `%` operation requires **20-40 CPU cycles** vs **1-2 cycles** for addition/comparison
+   - **Loop Amplification**: In a loop writing N bytes, total cost becomes `N × (20-40)` cycles vs `N × 2` cycles
+
+2. **CPU Pipeline & Instruction Execution**:
+   - **Pipeline Stalls**: Complex division operations cause CPU pipeline stalls
+   - **ALU Blocking**: Division operations block the Arithmetic Logic Unit for multiple cycles
+   - **Branch Prediction**: Simple sequential loops have predictable branch patterns, improving CPU efficiency
+   - **Instruction Cache**: Sequential access patterns improve instruction cache hit rates
+
+3. **Memory Subsystem Efficiency**:
+   - **Cache Line Utilization**: Sequential access maximizes cache line usage (typically 32-64 bytes)
+   - **Memory Controller**: Sequential bursts are optimized by memory controllers
+   - **Prefetch Efficiency**: CPU prefetch units work better with predictable access patterns
+
+4. **Computational Complexity Analysis**:
+   ```
+   Modular Approach:
+   - Per-byte cost: 20-40 cycles (division) + 2 cycles (memory write) = 22-42 cycles
+   - Total for N bytes: N × (22-42) cycles
+   
+   Two-Segment Approach:
+   - Setup cost: 3 calculations × 2 cycles = 6 cycles
+   - Per-byte cost: 1 cycle (addition) + 2 cycles (memory write) = 3 cycles  
+   - Total for N bytes: 6 + (N × 3) cycles
+   
+   Performance Gain: ~7-14x faster for typical embedded scenarios
+   ```
+
+**Trade-offs (Disadvantages):**
+
+1. **Additional Variables**: Requires extra local variables:
+   - `bytes_to_end`: Calculate remaining bytes to buffer end
+   - `segment1_bytes`: Size of first segment  
+   - `segment2_bytes`: Size of second segment
+   - **Memory cost**: ~12 bytes additional stack usage
+
+2. **Code Complexity**: Slightly more complex logic compared to single-loop approach
+
+3. **Branch Overhead**: Potential branch misprediction when deciding segment sizes
+
+**Computational Cost Comparison:**
+
+```c
+// Modular approach: Expensive per byte
+for (uint32_t i = 0; i < bytes_to_write; i++) {
+    // This line costs ~10-50 CPU cycles on embedded systems
+    cb->data[(cb->writer + i) % cb->size] = src[i]; 
+}
+
+// Two-segment: Cheap calculations upfront
+uint32_t bytes_to_end = cb->size - cb->writer;        // 1-2 cycles
+uint32_t segment1 = MIN(bytes_to_write, bytes_to_end); // 1-2 cycles  
+uint32_t segment2 = bytes_to_write - segment1;        // 1 cycle
+// Then fast sequential loops with simple addition
+```
+
+**Why This Trade-off Makes Sense:**
+
+- **One-time cost**: Extra variables are calculated once, not per byte
+- **Logarithmic savings**: For large writes, the performance gain far exceeds memory overhead
+- **Embedded priority**: In resource-constrained systems, CPU cycles are more precious than a few bytes of stack
+
+This design choice prioritizes **computational efficiency** over **memory efficiency**, which is typically the right trade-off for embedded systems where processing speed often matters more than small amounts of stack memory.
+
 ### 5.4. Read Operations & Data Counting
 **Owner: Thi Anh Ngan Pham | Branch: `cb-read-operations`**
 
