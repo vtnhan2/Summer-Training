@@ -1,0 +1,11 @@
+# Build artifacts
+*.o
+*.a
+
+# Executables
+cb_main
+cb_test
+cb_example
+
+# Editor files
+.vscode/
