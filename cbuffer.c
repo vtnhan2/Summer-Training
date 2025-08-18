@@ -145,32 +145,63 @@ uint32_t cb_write(cbuffer_t *cb, void *buf, uint32_t nbytes)
  * @brief  Get number of bytes available for reading
  * @param  cb: Pointer to circular buffer structure
  * @retval Number of bytes available for reading
- * @note   Returns 0 if buffer is empty
+ * @note   Returns 0 if buffer is NULL, empty, or inactive
  */
 uint32_t cb_data_count(cbuffer_t *cb)
 {
-    // TODO: Calculate available data
-    // - Handle wrap-around cases
-    // - Return difference between writer and reader
-    return 0; // Placeholder
+  // Calculate available data
+  // - Handle NULL, empty, or inactive buffer cases
+  // - Handle wrap-around cases when reader exceeds writer
+  // - Return difference between writer and reader positions
+  if ((!cb) || (cb->size == 0) || (!cb->active))
+    return 0;
+
+  if (cb->reader <= cb->writer)
+  {
+    return cb->writer - cb->reader;
+  }
+  else
+  {
+    return cb->writer + cb->size - cb->reader;
+  }
 }
 
 /**
  * @brief  Read data from circular buffer
  * @param  cb: Pointer to circular buffer structure
- * @param  buf: Pointer to buffer for storing read data
- * @param  nbytes: Number of bytes to read
- * @retval Number of bytes actually read
- * @note   Function handles buffer underflow gracefully
+ * @param  buf: Pointer to destination buffer for reading data
+ * @param  nbyte: Maximum number of bytes to read
+ * @retval Number of bytes successfully read
+ * @note   Returns 0 if buffer is NULL, empty, or inactive
  */
-uint32_t cb_read(cbuffer_t *cb, void *buf, uint32_t nbytes)
+uint32_t cb_read(cbuffer_t *cb, void *buf, uint32_t nbyte)
 {
-    // TODO: Implement read operation
-    // - Check available data
-    // - Handle wrap-around reading
-    // - Update reader pointer
-    // - Use memcpy for data copying
-    return 0; // Placeholder
+  // Read data from circular buffer
+  // - Handle NULL, empty, or inactive buffer cases
+  // - Read up to nbyte bytes or until buffer is empty
+  // - Update reader position with wrap-around
+  if ((!cb) || (cb->size == 0) || (!cb->active))
+    return 0;
+
+  uint32_t bytes_read = 0;
+  uint8_t *dst = (uint8_t *)buf;
+
+  while (bytes_read < nbyte)
+  {
+    if (cb_data_count(cb) == 0)
+      break;
+
+    uint8_t value = cb->data[cb->reader];
+    cb->reader = (cb->reader + 1) % cb->size;
+
+    if (dst != NULL)
+    {
+      dst[bytes_read] = value;
+    }
+    bytes_read++;
+  }
+
+  return bytes_read;
 }
 
 /* End of file -------------------------------------------------------- */

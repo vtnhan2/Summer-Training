@@ -273,6 +273,47 @@ to prevent invalid operations.
 ### 5.4. Read Operations & Data Counting
 **Owner: Thi Anh Ngan Pham | Branch: `cb-read-operations`**
 
+#### Overview  
+Functions responsible for reading data from the circular buffer and querying the amount of data currently stored.  
+These functions ensure safe data access, handle buffer wrap-around correctly, and prevent invalid operations.  
+
+#### Functions Implemented  
+
+##### `uint32_t cb_data_count(cbuffer_t *cb)`
+- **Purpose**: Get the number of bytes currently stored in the circular buffer  
+- **Algorithm**:  
+  - Validate buffer instance  
+  - If inactive or `NULL`, return 0  
+  - Compute `(writer - reader + size) % size` to determine data count  
+- **Parameters**:  
+  - `cb`: Circular buffer instance  
+- **Returns**:  
+  - Number of bytes available to read  
+- **Validation**:  
+  - Returns 0 if buffer is `NULL` or inactive  
+- **Notes**:  
+  - Usable capacity is `size - 1` due to one slot reserved to distinguish full/empty  
+
+##### `uint32_t cb_read(cbuffer_t *cb, void *buf, uint32_t nbyte)`
+- **Purpose**: Read up to `nbyte` bytes from the circular buffer into the provided destination buffer  
+- **Algorithm**:  
+  - Validate buffer instance and active state  
+  - Read data until either `nbyte` bytes are consumed or buffer becomes empty  
+  - Copy each byte to destination buffer (if not `NULL`)  
+  - Increment `reader` index with wrap-around (`(reader + 1) % size`)  
+- **Parameters**:  
+  - `cb`: Circular buffer instance  
+  - `buf`: Destination buffer pointer (may be `NULL` if data should be discarded)  
+  - `nbyte`: Maximum number of bytes to read  
+- **Returns**:  
+  - Number of bytes successfully read  
+- **Validation**:  
+  - Returns 0 if buffer is `NULL`, inactive, or empty  
+- **Notes**:  
+  - Safe against reading beyond available data  
+  - Supports reading into `NULL` (acts as discard mode)  
+
+
 ### 5.5. Unit Testing
 **Owner: Thanh Nhan Vo | Branch: `cb-testing-examples`**
 
