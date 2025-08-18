@@ -62,11 +62,11 @@ This implementation is designed for **single reader, single writer** scenarios a
 | **Thi Anh Ngan Pham** | • Read operations (`cb_read`)<br>• Data counting (`cb_data_count`)<br>• Buffer monitoring functions<br>• Documentation for read functions | `cb-read-operations` | `cbuffer.c` (read functions) |
 
 ### Development Workflow
-1. Each member creates their assigned feature branch from `main`
-2. Implement assigned functions with proper documentation
-3. Test implementations thoroughly
-4. Create pull request for code review
-5. Merge to `main` after team approval
+1. Create placeholder functions along with cbuffer header in `develop` branch
+2. Each member creates their assigned feature branch from `develop`
+3. Implement assigned functions in respective feature branches
+4. Create pull requests from feature branches to `develop`
+5. Create pull request from `develop` to `main` after team approval
 
 ---
 
