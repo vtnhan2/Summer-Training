@@ -9,8 +9,8 @@
 /* Includes ----------------------------------------------------------- */
 #include "cbuffer.h"
 #include <stdio.h>
-#include <string.h>
 #include <stdbool.h>
+#include <string.h>
 
 /* Private defines ---------------------------------------------------- */
 #define BUFFER_SIZE (16U)
@@ -38,22 +38,6 @@ static void test_cb_write(void);
 static void test_cb_read(void);
 static void test_cb_data_count(void);
 static void test_cb_space_count(void);
-
-/* Main ----------------------------------------------------------------*/
-int main(void)
-{
-    printf("=== Circular Buffer Unit Tests ===\n");
-
-    test_cb_init();
-    test_cb_clear();
-    test_cb_write();
-    test_cb_read();
-    test_cb_data_count();
-    test_cb_space_count();
-
-    printf("=== Tests completed! ===\n");
-    return 0;
-}
 
 /* Tests --------------------------------------------------------------- */
 static void test_cb_init(void)

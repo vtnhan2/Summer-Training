@@ -13,7 +13,6 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdbool.h>
-
 /* Private defines ---------------------------------------------------- */
 #define BUFFER_SIZE (16U)   /*!< Size of circular buffer */
 #define TEST_DATA_SIZE (8U) /*!< Test data length */
