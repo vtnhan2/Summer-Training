@@ -227,6 +227,45 @@ This build system provides a professional, intelligent, and user-friendly develo
 
 ### 5.2. Buffer Initialization & Management
 **Owner: Bao Khanh Thai | Branch: `cb-init-clear`**
+#### Overview  
+Functions responsible for setting up and resetting the circular buffer.  
+These functions ensure the buffer is properly initialized before use, and  
+can be cleared to return it to its initial state. Guard conditions are applied  
+to prevent invalid operations.  
+
+#### Functions Implemented  
+
+##### `cb_init(cbuffer_t *cb, void *buf, uint32_t size)`
+- **Purpose**: Initialize a circular buffer with a given memory buffer and size  
+- **Algorithm**:  
+  - Validate parameters (`cb`, `buf`, `size`)  
+  - Assign buffer pointer and size  
+  - Reset `reader`, `writer`, and `overflow` counters  
+  - Mark buffer as active  
+- **Parameters**:  
+  - `cb`: Circular buffer instance  
+  - `buf`: Pointer to memory allocated for data storage  
+  - `size`: Size of the memory buffer (must be ≥ 2 and ≤ CB_MAX_SIZE)  
+- **Returns**: None  
+- **Validation**:  
+  - Checks for `NULL` pointers
+  - Ensures size is within valid range  
+  - Usable capacity = `size - 1` (one slot reserved to distinguish full/empty)  
+
+##### `cb_clear(cbuffer_t *cb)`
+- **Purpose**: Reset buffer state, discarding all existing data  
+- **Algorithm**:  
+  - Validate buffer instance  
+  - Reset `reader`, `writer`, and `overflow` counters to zero  
+- **Parameters**:  
+  - `cb`: Circular buffer instance  
+- **Returns**: None  
+- **Validation**:  
+  - Checks for `NULL` pointer  
+  - Skips reset if buffer is inactive (not initialized)  
+- **Notes**:  
+  - Does not physically erase memory; only marks data as invalid  
+  - After calling, buffer returns to the same state as post-initialization  
 
 ### 5.3. Write Operations & Space Management
 **Owner: Diep Tran Van | Branch: `cb-write-operations`**
