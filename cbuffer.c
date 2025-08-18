@@ -40,12 +40,25 @@
  */
 void cb_init(cbuffer_t *cb, void *buf, uint32_t size)
 {
-    // TODO: Initialize buffer structure
-    // - Set data pointer
-    // - Set buffer size (ensure size <= CB_MAX_SIZE)
-    // - Reset reader/writer pointers
-    // - Clear overflow counter
-    // - Set active flag
+      /* Guard conditions */
+    if ((cb == NULL) || (buf == NULL))
+    {
+        printf("cb/buf invalid");
+        return;
+    }
+    if ((size < 2U) || (size > CB_MAX_SIZE))
+    {   
+        printf("size invalid");
+        return;
+    }
+
+    /* Initialize buffer structure */
+    cb->data     = (uint8_t *)buf;
+    cb->size     = size;
+    cb->writer   = 0U;
+    cb->reader   = 0U;
+    cb->overflow = 0U;
+    cb->active   = true;
 }
 
 /**
@@ -56,10 +69,16 @@ void cb_init(cbuffer_t *cb, void *buf, uint32_t size)
  */
 void cb_clear(cbuffer_t *cb)
 {
-    // TODO: Reset buffer to initial state
-    // - Reset reader/writer pointers
-    // - Clear overflow counter
-    // - Keep size and data pointer unchanged
+     /* Guard condition */
+    if ((cb == NULL) || (cb->active == false))
+    {
+        return;
+    }
+
+    /* Reset counters */
+    cb->writer   = 0U;
+    cb->reader   = 0U;
+    cb->overflow = 0U;
 }
 
 /* ===== WRITE OPERATIONS (Owner: Tran Van Diep) ==================== */
