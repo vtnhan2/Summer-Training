@@ -20,7 +20,7 @@
 /* Private variables -------------------------------------------------- */
 static cbuffer_t cb;
 static uint8_t buffer[BUFFER_SIZE];
-static uint8_t write_data[TEST_DATA_SIZE] = {0x10, 0x20, 0x30, 0x40, 0x50, 0x60, 0x70, 0x80};
+static uint8_t write_data_example[TEST_DATA_SIZE] = {0x10, 0x20, 0x30, 0x40, 0x50, 0x60, 0x70, 0x80};
 static uint8_t read_data[TEST_DATA_SIZE];
 
 /* Private function prototypes ---------------------------------------- */
@@ -40,7 +40,7 @@ static void run_example(void)
     printf("   Available space: %lu bytes\n\n", (unsigned long)cb_space_count(&cb));
 
     printf("2. Write test data\n");
-    uint32_t written = cb_write(&cb, write_data, TEST_DATA_SIZE);
+    uint32_t written = cb_write(&cb, write_data_example, TEST_DATA_SIZE);
     printf("   Written: %lu/%d bytes\n", (unsigned long)written, TEST_DATA_SIZE);
     printf("   Data in buffer: %lu bytes\n", (unsigned long)cb_data_count(&cb));
     printf("   Free space: %lu bytes\n\n", (unsigned long)cb_space_count(&cb));

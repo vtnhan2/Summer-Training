@@ -19,7 +19,7 @@
 /* Private variables -------------------------------------------------- */
 static cbuffer_t cb;
 static uint8_t buffer[BUFFER_SIZE];
-static uint8_t write_data[TEST_DATA_SIZE] = {0x10, 0x20, 0x30, 0x40, 0x50, 0x60, 0x70, 0x80};
+static uint8_t write_data_test[TEST_DATA_SIZE] = {0x10, 0x20, 0x30, 0x40, 0x50, 0x60, 0x70, 0x80};
 static uint8_t read_data[TEST_DATA_SIZE];
 
 /* Private helpers ---------------------------------------------------- */
@@ -60,7 +60,7 @@ static void test_cb_init(void)
 static void test_cb_clear(void)
 {
     printf("\n[Test] cb_clear: ");
-    cb_write(&cb, write_data, 3);
+    cb_write(&cb, write_data_test, 3);
     cb_clear(&cb);
 
     bool ok = (cb.writer == 0) &&
@@ -77,7 +77,7 @@ static void test_cb_write(void)
 {
     printf("\n[Test] cb_write: ");
     cb_clear(&cb);
-    uint32_t written = cb_write(&cb, write_data, TEST_DATA_SIZE);
+    uint32_t written = cb_write(&cb, write_data_test, TEST_DATA_SIZE);
     bool ok = (written == TEST_DATA_SIZE) && (cb_data_count(&cb) == TEST_DATA_SIZE);
     printf("%s\n", ok ? "PASS" : "FAIL");
     if (!ok)
@@ -88,12 +88,12 @@ static void test_cb_read(void)
 {
     printf("\n[Test] cb_read: ");
     cb_clear(&cb);
-    cb_write(&cb, write_data, TEST_DATA_SIZE);
+    cb_write(&cb, write_data_test, TEST_DATA_SIZE);
     memset(read_data, 0, sizeof(read_data));
 
     uint32_t read = cb_read(&cb, read_data, TEST_DATA_SIZE);
     bool ok = (read == TEST_DATA_SIZE) &&
-              check_arrays(write_data, read_data, TEST_DATA_SIZE) &&
+              check_arrays(write_data_test, read_data, TEST_DATA_SIZE) &&
               (cb_data_count(&cb) == 0);
 
     printf("%s\n", ok ? "PASS" : "FAIL");
@@ -105,7 +105,7 @@ static void test_cb_data_count(void)
 {
     printf("\n[Test] cb_data_count: ");
     cb_clear(&cb);
-    cb_write(&cb, write_data, 3);
+    cb_write(&cb, write_data_test, 3);
     bool ok = (cb_data_count(&cb) == 3);
     printf("%s\n", ok ? "PASS" : "FAIL");
     if (!ok)
@@ -116,7 +116,7 @@ static void test_cb_space_count(void)
 {
     printf("\n[Test] cb_space_count: ");
     cb_clear(&cb);
-    cb_write(&cb, write_data, TEST_DATA_SIZE);
+    cb_write(&cb, write_data_test, TEST_DATA_SIZE);
 
     uint32_t expect = BUFFER_SIZE - 1 - TEST_DATA_SIZE;
     bool ok = (cb_space_count(&cb) == expect);
