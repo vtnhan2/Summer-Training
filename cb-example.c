@@ -29,17 +29,6 @@ static void run_example(void);
 /* Function definitions ----------------------------------------------- */
 
 /**
- * @brief  Main function
- */
-int main(void)
-{
-    printf("=== Circular Buffer Example ===\n\n");
-    run_example();
-    printf("\n=== Example completed! ===\n");
-    return 0;
-}
-
-/**
  * @brief  Run example usage
  */
 static void run_example(void)
