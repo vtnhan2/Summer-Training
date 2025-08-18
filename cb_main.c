@@ -12,8 +12,8 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdbool.h>
-#include "cb-test.c"
-#include "cb-example.c"
+#include "cb_test.c"
+#include "cb_example.c"
 /* Main ----------------------------------------------------------------*/
 int main(void)
 {

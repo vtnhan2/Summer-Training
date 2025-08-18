@@ -5,16 +5,16 @@ CFLAGS  := -std=c11 -O2 -Wall -Wextra -Werror -g
 DEBUG_CFLAGS := $(CFLAGS) -DDEBUG
 
 # Source files with consistent naming
-MAIN_SRC    := cb-main.c
-TEST_SRC    := cb-test.c
-EXAMPLE_SRC := cb-example.c
+MAIN_SRC    := cb_main.c
+TEST_SRC    := cb_test.c
+EXAMPLE_SRC := cb_example.c
 LIB_SRC     := cbuffer.c
 HDR         := cbuffer.h
 
 # Output executables with consistent naming
-MAIN_EXEC    := cb-main
-TEST_EXEC    := cb-test
-EXAMPLE_EXEC := cb-example
+MAIN_EXEC    := cb_main
+TEST_EXEC    := cb_test
+EXAMPLE_EXEC := cb_example
 LIB_FILE     := libcbuffer.a
 
 # Default target
@@ -27,9 +27,9 @@ info:
 	@echo "==============================================="
 	@echo "Available targets:"
 	@echo "  lib     - Build static library"
-	@echo "  run     - Run main program (cb-main.c)"
-	@echo "  test    - Run unit tests (cb-test.c)"
-	@echo "  example - Run example program (cb-example.c)"
+	@echo "  run     - Run main program (cb_main.c)"
+	@echo "  test    - Run unit tests (cb_test.c)"
+	@echo "  example - Run example program (cb_example.c)"
 	@echo "  clean   - Remove all build artifacts"
 	@echo "  help    - Show detailed help"
 	@echo ""
@@ -49,7 +49,7 @@ cbuffer.o: $(LIB_SRC) $(HDR)
 	@echo "[COMPILE] Compiling library source: $(LIB_SRC)"
 	$(CC) $(CFLAGS) -c $(LIB_SRC) -o $@
 
-# Run main program - executes cb-main.c if it contains main function
+# Run main program - executes cb_main.c if it contains main function
 run:
 	@echo "[TARGET] Running main program..."
 	@if [ -f $(MAIN_SRC) ] && grep -q "int[[:space:]]*main" $(MAIN_SRC); then \
@@ -62,7 +62,7 @@ run:
 		echo "       Create $(MAIN_SRC) with main function to enable this target."; \
 	fi
 
-# Run unit tests - executes cb-test.c if it contains main function
+# Run unit tests - executes cb_test.c if it contains main function
 test:
 	@echo "[TARGET] Running unit tests..."
 	@if [ -f $(TEST_SRC) ] && grep -q "int[[:space:]]*main" $(TEST_SRC); then \
@@ -75,7 +75,7 @@ test:
 		echo "       Create $(TEST_SRC) with main function to enable this target."; \
 	fi
 
-# Run example program - executes cb-example.c if it contains main function
+# Run example program - executes cb_example.c if it contains main function
 example:
 	@echo "[TARGET] Running example program..."
 	@if [ -f $(EXAMPLE_SRC) ] && grep -q "int[[:space:]]*main" $(EXAMPLE_SRC); then \
