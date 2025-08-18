@@ -31,12 +31,25 @@
 
 /* ===== INITIALIZATION & MANAGEMENT (Owner: Thai Bao Khanh) ========= */
 /**
- * @brief  Initialize circular buffer with given memory buffer
- * @param  cb: Pointer to circular buffer structure
- * @param  buf: Pointer to memory buffer for data storage
- * @param  size: Size of the memory buffer in bytes
+* @brief  Initialize circular buffer with given memory buffer
+ *
+ * This function prepares a circular buffer instance for use by assigning it
+ * to a memory buffer and setting initial parameters. The usable capacity of
+ * the buffer is (size - 1) bytes, because one slot is always reserved to
+ * distinguish between full and empty states.
+ *
+ * @param cb:    Pointer to circular buffer structure.
+ * @param buf:   Pointer to memory buffer for data storage.
+ * @param size:  Size of the memory buffer in bytes
+ *                      (must be >= 2 and <= CB_MAX_SIZE).
+ *
  * @retval None
- * @note   This function must be called before using the buffer
+ *
+ * @note
+ *   - This function must be called before any other circular buffer APIs.
+ *   - If @p cb or @p buf is NULL, or if @p size is invalid, the function
+ *     will return immediately without modifying the buffer.
+ *   - After successful initialization, the buffer is marked as active.
  */
 void cb_init(cbuffer_t *cb, void *buf, uint32_t size)
 {
@@ -63,9 +76,21 @@ void cb_init(cbuffer_t *cb, void *buf, uint32_t size)
 
 /**
  * @brief  Clear circular buffer and reset all pointers
- * @param  cb: Pointer to circular buffer structure
+ *
+ * This function resets the internal counters (writer, reader, overflow) of
+ * the circular buffer, effectively discarding all current data. The physical
+ * memory contents are not erased, but are considered invalid and will be
+ * overwritten by subsequent write operations.
+ *
+ * @param cb:  Pointer to circular buffer structure.
+ *
  * @retval None
- * @note   This function resets buffer to initial state
+ *
+ * @note
+ *   - If @p cb is NULL or inactive (not initialized), the function will
+ *     return immediately without making changes.
+ *   - After calling this function, the buffer will be in the same state
+ *     as right after initialization.
  */
 void cb_clear(cbuffer_t *cb)
 {
