@@ -274,10 +274,29 @@ to prevent invalid operations.
 - **Returns**: None
 - **Validation**:
   - Checks for `NULL` pointers
+  - Ensures size is within valid range  
+  - Usable capacity = `size - 1` (one slot reserved to distinguish full/empty)  
+#### `Flowchart`
+![Image](assets/cb_init_flowchart.png)
   - Ensures size is within valid range
   - Usable capacity = `size - 1` (one slot reserved to distinguish full/empty)
 
 ##### `cb_clear(cbuffer_t *cb)`
+- **Purpose**: Reset buffer state, discarding all existing data  
+- **Algorithm**:  
+  - Validate buffer instance  
+  - Reset `reader`, `writer`, and `overflow` counters to zero  
+- **Parameters**:  
+  - `cb`: Circular buffer instance  
+- **Returns**: None  
+- **Validation**:  
+  - Checks for `NULL` pointer  
+  - Skips reset if buffer is inactive (not initialized)  
+- **Notes**:  
+  - Does not physically erase memory; only marks data as invalid  
+  - After calling, buffer returns to the same state as post-initialization  
+#### `Flowchart`
+![Image](assets/cb_reset_flowchart.png)
 
 - **Purpose**: Reset buffer state, discarding all existing data
 - **Algorithm**:
