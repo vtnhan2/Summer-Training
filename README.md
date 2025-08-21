@@ -132,6 +132,14 @@ make info
 #### Overview
 Functions responsible for writing data to the circular buffer and monitoring available space. These functions implement efficient write operations with wrap-around handling and overflow protection.
 
+#### Flowcharts
+
+##### Space Count Operation Flow
+![Space Count Flowchart](assets/db-space-count-flow-chart.png)
+
+##### Write Operation Flow
+![Write Operation Flowchart](assets/cb_write.png)
+
 #### Functions Implemented
 
 ##### `cb_space_count(cbuffer_t *cb)`
