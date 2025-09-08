@@ -1,0 +1,43 @@
+# STM32CubeIDE generated files
+Debug/
+Release/
+*.launch
+.settings/
+.project
+.cproject
+
+# Build artifacts
+*.o
+*.d
+*.su
+*.cyclo
+*.list
+*.map
+*.elf
+*.hex
+*.bin
+*.elf.map
+
+# IDE files
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.temp
+*.log
+
+# Backup files
+*.bak
+*.backup
